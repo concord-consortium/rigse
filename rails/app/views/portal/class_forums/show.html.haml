@@ -53,11 +53,12 @@
             %tr
               %td= offering.name
               %td
-                - if pages_url
-                  %select.forum-link-page{data: { pages_url: pages_url }, hidden: true, 'aria-label': "Page of #{offering.name} to open"}
-                    %option{value: ''} Start of the activity
-                %input.forum-link{type: 'text', value: url, data: { base: url }, readonly: true, size: 60, 'aria-label': "Link to #{offering.name}"}
-                %button{type: 'button', onclick: 'navigator.clipboard.writeText(this.previousElementSibling.value)'} Copy
+                %form{action: '#', onsubmit: 'return false'}
+                  - if pages_url
+                    %select.forum-link-page{data: { pages_url: pages_url }, hidden: true, 'aria-label': "Page of #{offering.name} to open"}
+                      %option{value: ''} Start of the activity
+                  %input.forum-link{type: 'text', value: url, data: { base: url }, readonly: true, size: 40, 'aria-label': "Link to #{offering.name}"}
+                  %input{type: 'button', value: 'Copy', onclick: 'navigator.clipboard.writeText(this.previousElementSibling.value)'}
         :javascript
           document.querySelectorAll('select.forum-link-page').forEach(function (select) {
             var input = select.nextElementSibling;
