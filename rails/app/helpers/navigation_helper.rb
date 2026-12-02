@@ -175,6 +175,7 @@ module NavigationHelper
 
   def clazz_links_for_student
     clazzes = current_visitor.portal_student.active_clazzes
+    forum_clazz_ids = DiscourseConnect.configured? ? Portal::ClassForum.where(clazz_id: clazzes.map(&:id)).pluck(:clazz_id) : []
     clazz_links = []
     clazzes.each do |clazz|
       clazz_links << {
@@ -182,6 +183,13 @@ module NavigationHelper
         label: clazz_label(clazz),
         url: url_for(clazz)
       }
+      if forum_clazz_ids.include?(clazz.id)
+        clazz_links << {
+          id: "/#{clazz.id}-forum",
+          label: "#{clazz_label(clazz)}: #{nav_label("forum")}",
+          url: discourse_launch_path(clazz_id: clazz.id)
+        }
+      end
     end
     clazz_links
   end
@@ -225,6 +233,13 @@ module NavigationHelper
         label: nav_label("links"),
         url: url_for([clazz, :bookmarks])
       }
+      if DiscourseAPI.configured?
+        clazz_links << {
+          id: "#{section_id}/forum",
+          label: nav_label("forum"),
+          url: portal_clazz_forum_path(clazz)
+        }
+      end
       clazzes_index += 1
     end
     clazz_links << {

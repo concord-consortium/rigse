@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_17_120000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_02_150000) do
   create_table "access_grants", id: :integer, charset: "utf8", force: :cascade do |t|
     t.string "code"
     t.string "access_token"
@@ -514,6 +514,27 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_17_120000) do
     t.index ["clazz_id"], name: "index_bookmarks_on_clazz_id"
     t.index ["id", "type"], name: "index_portal_bookmarks_on_id_and_type"
     t.index ["user_id"], name: "index_portal_bookmarks_on_user_id"
+  end
+
+  create_table "portal_class_forum_categories", charset: "utf8", force: :cascade do |t|
+    t.integer "class_forum_id", null: false
+    t.string "name", null: false
+    t.integer "discourse_category_id", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "closed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["class_forum_id"], name: "index_portal_class_forum_categories_on_class_forum_id"
+  end
+
+  create_table "portal_class_forums", charset: "utf8", force: :cascade do |t|
+    t.integer "clazz_id", null: false
+    t.integer "discourse_category_id", null: false
+    t.integer "discourse_group_id", null: false
+    t.integer "discourse_teacher_group_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clazz_id"], name: "index_portal_class_forums_on_clazz_id", unique: true
   end
 
   create_table "portal_clazzes", id: :integer, charset: "utf8", force: :cascade do |t|

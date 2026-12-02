@@ -6,6 +6,8 @@ class Portal::StudentClazz < ApplicationRecord
   belongs_to :clazz, :class_name => "Portal::Clazz", :foreign_key => "clazz_id"
   belongs_to :student, :class_name => "Portal::Student", :foreign_key => "student_id"
 
+  after_commit :push_to_discourse, on: [:create, :destroy]
+
   [:name, :description].each { |m| delegate m, :to => :clazz }
 
   after_destroy :remove_user_offering_metadata
@@ -19,4 +21,9 @@ class Portal::StudentClazz < ApplicationRecord
     end
   end
 
+  private
+
+  def push_to_discourse
+    DiscoursePushUserJob.enqueue_for(clazz, student&.user)
+  end
 end

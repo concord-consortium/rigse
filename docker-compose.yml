@@ -155,6 +155,16 @@ services:
       # Profile refresh and run path only; the metadata endpoint needs none of these.
       RESEARCHER_DASHBOARD_FUNCTION_URL: "${RESEARCHER_DASHBOARD_FUNCTION_URL:-https://us-central1-report-service-dev.cloudfunctions.net/researcherDashboard}"
       RESEARCHER_DASHBOARD_FIREBASE_APP: "${RESEARCHER_DASHBOARD_FIREBASE_APP:-report-service-dev}"
+      #
+      # Discourse forum single sign-on (DiscourseConnect). The URL is what the browser
+      # uses; the secret matches Discourse's discourse_connect_secret.
+      #
+      DISCOURSE_URL:
+      DISCOURSE_CONNECT_SECRET:
+      # An all-users admin API key from Discourse, and how this container reaches Discourse
+      # when that is not DISCOURSE_URL (locally: http://discourse on the portal network).
+      DISCOURSE_API_KEY:
+      DISCOURSE_API_URL:
 
     # open standard in and turn on tty so we can attach to the container and debug it
     stdin_open: true

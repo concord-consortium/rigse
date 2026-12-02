@@ -71,11 +71,13 @@ class Portal::OfferingsController < ApplicationController
           redirect_to uri.to_s, allow_other_host: true
         else
           redirect_url = @offering.runnable.url(learner, root_url)
-          if params[:show_feedback].present?
+          extra_params = []
+          extra_params << ["showFeedback", "true"] if params[:show_feedback].present?
+          # Lets a link (from the class forum, for example) open the activity on a given page.
+          extra_params << ["page", params[:page].to_s] if params[:page].to_s =~ /\A(\d+|page_\d+)\z/
+          if extra_params.any?
             uri = URI.parse(redirect_url)
-            query_params = URI.decode_www_form(uri.query || "")
-            query_params << ["showFeedback", "true"]
-            uri.query = URI.encode_www_form(query_params)
+            uri.query = URI.encode_www_form(URI.decode_www_form(uri.query || "") + extra_params)
             redirect_url = uri.to_s
           end
           redirect_to redirect_url, allow_other_host: true

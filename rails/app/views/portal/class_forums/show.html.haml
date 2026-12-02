@@ -1,0 +1,79 @@
+.maincontainer.pie
+  .container.class-forum-page
+    .right
+      = render :partial => 'portal/clazzes/clazz_information', :locals => {:portal_clazz => @portal_clazz}
+    %h3 Forum
+    - if @class_forum.nil?
+      %p
+        Give this class a discussion forum. Everyone in the class signs in to it with their
+        portal account, and only the class can see it. You can add several forums, such as
+        one for introductions and one per topic.
+      = button_to 'Turn on the forum', portal_clazz_forum_path(@portal_clazz), method: :post, class: 'button'
+    - else
+      %p
+        = link_to 'Open the forum', discourse_launch_path(clazz_id: @portal_clazz.id), target: '_blank', rel: 'noopener', class: 'button'
+      %h4 Forums in this class
+      - if @class_forum.categories.empty?
+        %p No forums yet. Add the first one below.
+      - else
+        %table.class-forum-list
+          - last = @class_forum.categories.size - 1
+          - @class_forum.categories.each_with_index do |category, index|
+            - category_path = category_portal_clazz_forum_path(@portal_clazz, category_id: category.id)
+            %tr
+              %td
+                = form_with url: category_path, method: :patch, local: true do |f|
+                  = f.text_field :name, value: category.name, maxlength: 50, 'aria-label': "Name of the #{category.name} forum"
+                  = f.submit 'Rename'
+              %td
+                - move_path = move_category_portal_clazz_forum_path(@portal_clazz, category_id: category.id)
+                = button_to 'Up', move_path, method: :post, params: { direction: 'up' }, disabled: index.zero?, 'aria-label': "Move #{category.name} up"
+                = button_to 'Down', move_path, method: :post, params: { direction: 'down' }, disabled: index == last, 'aria-label': "Move #{category.name} down"
+              %td
+                - if category.closed?
+                  Closed: students can read but not post.
+                  = button_to 'Reopen', reopen_category_portal_clazz_forum_path(@portal_clazz, category_id: category.id), method: :post
+                - else
+                  = button_to 'Close', close_category_portal_clazz_forum_path(@portal_clazz, category_id: category.id), method: :post
+              %td
+                = button_to 'Delete', category_path, method: :delete, data: { confirm: "Delete the #{category.name} forum? Only a forum with no posts can be deleted." }
+      %h4 Add a forum
+      = form_with url: categories_portal_clazz_forum_path(@portal_clazz), method: :post, local: true do |f|
+        = f.text_field :name, maxlength: 50, placeholder: 'Introductions', 'aria-label': 'New forum name'
+        = f.submit 'Add forum'
+      - if @offerings.any?
+        %h4 Links to assignments
+        %p
+          Paste one of these into a post to send students straight to the assignment, signed
+          in. Pick a page to have the link open the activity on that page.
+        %table.class-forum-links
+          - @offerings.each do |offering|
+            - url = portal_offering_url(offering, format: :run_resource_html)
+            - pages_url = activity_pages_source(offering)
+            %tr
+              %td= offering.name
+              %td
+                - if pages_url
+                  %select.forum-link-page{data: { pages_url: pages_url }, hidden: true, 'aria-label': "Page of #{offering.name} to open"}
+                    %option{value: ''} Start of the activity
+                %input.forum-link{type: 'text', value: url, data: { base: url }, readonly: true, size: 60, 'aria-label': "Link to #{offering.name}"}
+                %button{type: 'button', onclick: 'navigator.clipboard.writeText(this.previousElementSibling.value)'} Copy
+        :javascript
+          document.querySelectorAll('select.forum-link-page').forEach(function (select) {
+            var input = select.nextElementSibling;
+            select.addEventListener('change', function () {
+              input.value = input.dataset.base + (select.value ? '?page=' + select.value : '');
+            });
+            fetch(select.dataset.pagesUrl).then(function (r) { return r.json(); }).then(function (activity) {
+              (activity.pages || [])
+                .filter(function (page) { return !page.is_hidden; })
+                .sort(function (a, b) { return a.position - b.position; })
+                .forEach(function (page, i) {
+                  var option = document.createElement('option');
+                  option.value = 'page_' + page.id;
+                  option.textContent = 'Page ' + (i + 1) + ': ' + page.name;
+                  select.appendChild(option);
+                });
+              select.hidden = false;
+            }).catch(function () {});
+          });

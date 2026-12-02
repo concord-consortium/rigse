@@ -24,6 +24,8 @@ class Portal::Clazz < ApplicationRecord
   has_many :grades, :through => :grade_levels, :class_name => "Portal::Grade"
 
   has_many :bookmarks
+  has_one :class_forum, class_name: "Portal::ClassForum", dependent: :destroy
+  after_commit :sync_forum_on_archive, on: :update, if: :saved_change_to_is_archived?
 
   before_validation :class_word_lowercase
   before_validation :class_word_strip
@@ -321,5 +323,13 @@ class Portal::Clazz < ApplicationRecord
         learner.update_report_model_cache()
       end
     end
+  end
+
+  private
+
+  # Archiving a class drops it from its members' Discourse groups (DiscourseConnect
+  # leaves archived classes out), so they lose access to its forum; unarchiving restores it.
+  def sync_forum_on_archive
+    DiscourseSyncClassJob.perform_later(id) if class_forum && DiscourseAPI.configured?
   end
 end

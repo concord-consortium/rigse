@@ -49,6 +49,11 @@ class Portal::ClazzPolicy < ApplicationPolicy
     )
   end
 
+  # Turning on and managing the class's Discourse forum.
+  def forum?
+    class_teacher_or_admin?
+  end
+
   def roster?
     class_teacher_or_admin? || class_project_admin?
   end

@@ -20,6 +20,9 @@ RailsPortal::Application.routes.draw do
   get   '/auth/oauth_authorize' => 'auth#oauth_authorize'
   get   '/auth/user' => 'auth#user'
 
+  get   '/discourse/sso' => 'discourse#sso'
+  get   '/discourse/launch' => 'discourse#launch', as: :discourse_launch
+
   match "search" => 'search#index', :as => :search, via: [:get, :post]
 
   get 'search/index'
@@ -78,6 +81,15 @@ RailsPortal::Application.routes.draw do
         end
 
         resources :bookmarks, only: [:index]
+
+        resource :forum, only: [:show, :create], controller: 'class_forums' do
+          post :categories, action: :add_forum
+          patch 'categories/:category_id', action: :rename_forum, as: :category
+          post 'categories/:category_id/close', action: :close_forum, as: :close_category
+          post 'categories/:category_id/reopen', action: :reopen_forum, as: :reopen_category
+          post 'categories/:category_id/move', action: :move_forum, as: :move_category
+          delete 'categories/:category_id', action: :delete_forum
+        end
 
         collection do
           get :info

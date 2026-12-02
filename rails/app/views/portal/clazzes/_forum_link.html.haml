@@ -1,0 +1,4 @@
+- if portal_clazz.class_forum && DiscourseConnect.configured?
+  %div.class_forum
+    %h3 Class Forum
+    = link_to 'Open the class forum', discourse_launch_path(clazz_id: portal_clazz.id), target: '_blank', rel: 'noopener', class: 'button'
