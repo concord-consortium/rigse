@@ -23,10 +23,16 @@ class DiscourseConnect
     ENV['DISCOURSE_URL'].present? && ENV['DISCOURSE_CONNECT_SECRET'].present?
   end
 
-  def initialize(secret: ENV['DISCOURSE_CONNECT_SECRET'], discourse_url: ENV['DISCOURSE_URL'])
+  # Forum admins use paid staff seats on Discourse's hosted plans, so only the portal
+  # logins named in DISCOURSE_ADMIN_LOGINS (comma-separated) become forum admins, whatever
+  # their portal roles. Everyone else is sent as not an admin, which also revokes forum
+  # admin from a login taken off the list, at its next sign-in or push.
+  def initialize(secret: ENV['DISCOURSE_CONNECT_SECRET'], discourse_url: ENV['DISCOURSE_URL'],
+                 admin_logins: ENV['DISCOURSE_ADMIN_LOGINS'])
     raise Error, "DiscourseConnect is not configured" if secret.blank? || discourse_url.blank?
     @secret = secret
     @discourse_url = discourse_url.chomp('/')
+    @admin_logins = admin_logins.to_s.split(',').map { |login| login.strip.downcase }.reject(&:empty?)
   end
 
   attr_reader :discourse_url
@@ -89,7 +95,7 @@ class DiscourseConnect
       'username' => user.login,
       'name' => user.name,
       'groups' => groups_for(user).join(','),
-      'admin' => user.has_role?('admin').to_s,
+      'admin' => @admin_logins.include?(user.login.to_s.downcase).to_s,
       'moderator' => 'false',
       'require_activation' => 'false',
       'suppress_welcome_message' => 'true'

@@ -165,6 +165,8 @@ services:
       # when that is not DISCOURSE_URL (locally: http://discourse on the portal network).
       DISCOURSE_API_KEY:
       DISCOURSE_API_URL:
+      # Comma-separated portal logins that become forum admins; everyone else is not one.
+      DISCOURSE_ADMIN_LOGINS:
 
     # open standard in and turn on tty so we can attach to the container and debug it
     stdin_open: true

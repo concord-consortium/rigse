@@ -80,4 +80,23 @@ RSpec.describe DiscourseConnect do
       )
     end
   end
+
+  describe 'admin' do
+    let(:portal_admin) { FactoryBot.create(:user, login: 'site_admin').tap { |u| u.add_role('admin') } }
+    let(:named) { FactoryBot.create(:user, login: 'Forum_Lead') }
+    let(:connect) do
+      DiscourseConnect.new(secret: secret, discourse_url: discourse_url, admin_logins: ' forum_lead , other ')
+    end
+
+    it 'makes only the named logins forum admins, whatever their portal roles' do
+      expect(portal_admin).to have_role('admin')
+      expect(connect.user_payload(portal_admin, 'n')['admin']).to eq('false')
+      expect(connect.user_payload(named, 'n')['admin']).to eq('true')
+    end
+
+    it 'makes no one a forum admin when no logins are named' do
+      plain = DiscourseConnect.new(secret: secret, discourse_url: discourse_url, admin_logins: nil)
+      expect(plain.user_payload(portal_admin, 'n')['admin']).to eq('false')
+    end
+  end
 end
