@@ -16,7 +16,8 @@ class TextInput extends React.Component<any, any> {
     super(props);
 
     this.state = {
-      inputVal: this.props.value ?? ""
+      inputVal: this.props.value ?? "",
+      isTyping: false
     };
 
     this.onChange = this.onChange.bind(this);
@@ -34,12 +35,16 @@ class TextInput extends React.Component<any, any> {
     this.changeInput(event.currentTarget.value);
   }
 
+  componentWillUnmount () {
+    window.clearTimeout(this.timeoutID);
+  }
+
   changeInput (newVal: any) {
     const cursor = this.inputRef.current?.selectionStart;
-    const delay = this.props.isValidValue(newVal) ? 0 : TIMEOUT;
 
     this.setState({
-      inputVal: newVal
+      inputVal: newVal,
+      isTyping: true
     }, () => {
       // Reset the cursor in case the user was not appending text.
       // NOTE: while unintuitive the selectionEnd is set to the selectionStart to collapse the cursor.
@@ -50,28 +55,31 @@ class TextInput extends React.Component<any, any> {
       }
     });
 
+    // Set the form value now: Enter submits at once, so a value set later by a timer could be missing.
+    const processedVal = this.props.processValue ? this.props.processValue(newVal) : newVal;
+    this.props.setValue(processedVal);
+    if (this.props.onChangeWithValidationResult) {
+      this.props.onChangeWithValidationResult(processedVal, this.props.isValidValue(processedVal));
+    }
+
+    // Errors are not shown while the user is typing, only after a pause.
     if (this.timeoutID) {
       window.clearTimeout(this.timeoutID);
     }
     this.timeoutID = window.setTimeout(() => {
-      if (this.props.processValue) {
-        newVal = this.props.processValue(newVal);
-      }
-      this.props.setValue(newVal);
-      if (this.props.onChangeWithValidationResult) {
-        this.props.onChangeWithValidationResult(newVal, this.props.isValidValue(newVal));
-      }
-    }, delay);
+      this.setState({ isTyping: false });
+    }, TIMEOUT);
   }
 
   render () {
     const { type, placeholder, disabled, name, autoFocus } = this.props;
+    const { isTyping } = this.state;
 
     let className = "text-input " + this.props.name;
-    if (this.props.showRequired && !this.props.isPristine) {
+    if (this.props.showRequired && !this.props.isPristine && !isTyping) {
       className += " required";
     }
-    if (this.props.showError) {
+    if (this.props.showError && !isTyping) {
       className += " error";
     }
     if (this.props.isValid && !this.props.isPristine) {
@@ -94,7 +102,7 @@ class TextInput extends React.Component<any, any> {
           disabled={disabled}
         />
         <div className="input-error">
-          { this.state.inputVal.length === 0 ? undefined : this.props.errorMessage }
+          { this.state.inputVal.length === 0 || isTyping ? undefined : this.props.errorMessage }
         </div>
       </div>
     );
