@@ -55,8 +55,7 @@ class TextInput extends React.Component<any, any> {
       }
     });
 
-    // Update the form's value right away. Pressing Enter submits the form immediately, so a
-    // value set later by a timer could be missing from the submitted data.
+    // Set the form value now: Enter submits at once, so a value set later by a timer could be missing.
     const processedVal = this.props.processValue ? this.props.processValue(newVal) : newVal;
     this.props.setValue(processedVal);
     if (this.props.onChangeWithValidationResult) {

@@ -5,6 +5,10 @@ import TextInput from "../../../../src/library/components/signup/text_input";
 
 describe("When I try to render signup text input", () => {
 
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it("should render", () => {
     render(
       <Formsy>
@@ -33,7 +37,23 @@ describe("When I try to render signup text input", () => {
     act(() => { jest.advanceTimersByTime(350); });
     expect(screen.getByText("Too short")).toBeInTheDocument();
     expect(container.querySelector(".text-input")).toHaveClass("error");
-    jest.useRealTimers();
+  });
+
+  it("waits for a pause in typing before marking an emptied field as required", () => {
+    jest.useFakeTimers();
+    const { container } = render(
+      <Formsy>
+        <TextInput name="test" required />
+      </Formsy>
+    );
+
+    // Type first: a field changed straight from "" to "" stays pristine.
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "a" } });
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "" } });
+    expect(container.querySelector(".text-input")).not.toHaveClass("required");
+
+    act(() => { jest.advanceTimersByTime(350); });
+    expect(container.querySelector(".text-input")).toHaveClass("required");
   });
 
 });
