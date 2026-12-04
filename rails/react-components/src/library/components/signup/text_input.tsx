@@ -17,7 +17,7 @@ class TextInput extends React.Component<any, any> {
 
     this.state = {
       inputVal: this.props.value ?? "",
-      hideValidation: false
+      isTyping: false
     };
 
     this.onChange = this.onChange.bind(this);
@@ -41,11 +41,10 @@ class TextInput extends React.Component<any, any> {
 
   changeInput (newVal: any) {
     const cursor = this.inputRef.current?.selectionStart;
-    const delay = this.props.isValidValue(newVal) ? 0 : TIMEOUT;
 
     this.setState({
       inputVal: newVal,
-      hideValidation: delay > 0
+      isTyping: true
     }, () => {
       // Reset the cursor in case the user was not appending text.
       // NOTE: while unintuitive the selectionEnd is set to the selectionStart to collapse the cursor.
@@ -64,26 +63,24 @@ class TextInput extends React.Component<any, any> {
       this.props.onChangeWithValidationResult(processedVal, this.props.isValidValue(processedVal));
     }
 
-    // Wait until the user pauses typing before showing an invalid value's error.
+    // Errors are not shown while the user is typing, only after a pause.
     if (this.timeoutID) {
       window.clearTimeout(this.timeoutID);
     }
-    if (delay > 0) {
-      this.timeoutID = window.setTimeout(() => {
-        this.setState({ hideValidation: false });
-      }, delay);
-    }
+    this.timeoutID = window.setTimeout(() => {
+      this.setState({ isTyping: false });
+    }, TIMEOUT);
   }
 
   render () {
     const { type, placeholder, disabled, name, autoFocus } = this.props;
-    const { hideValidation } = this.state;
+    const { isTyping } = this.state;
 
     let className = "text-input " + this.props.name;
-    if (this.props.showRequired && !this.props.isPristine && !hideValidation) {
+    if (this.props.showRequired && !this.props.isPristine && !isTyping) {
       className += " required";
     }
-    if (this.props.showError && !hideValidation) {
+    if (this.props.showError && !isTyping) {
       className += " error";
     }
     if (this.props.isValid && !this.props.isPristine) {
@@ -106,7 +103,7 @@ class TextInput extends React.Component<any, any> {
           disabled={disabled}
         />
         <div className="input-error">
-          { this.state.inputVal.length === 0 || hideValidation ? undefined : this.props.errorMessage }
+          { this.state.inputVal.length === 0 || isTyping ? undefined : this.props.errorMessage }
         </div>
       </div>
     );
