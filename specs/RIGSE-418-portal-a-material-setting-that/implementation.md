@@ -25,7 +25,7 @@ The migration:
 ```ruby
 class AddEnableChatToExternalActivities < ActiveRecord::Migration[8.0]
   def change
-    # Adds chat=true to this material's Activity Player launch URLs, which turns on its AI tutor chat.
+    # When true, Activity Player launches of this material carry chat=true, which turns on its AI tutor chat.
     add_column :external_activities, :enable_chat, :boolean, default: false, null: false
   end
 end
@@ -60,7 +60,7 @@ Specs, in a new `describe "#with_chat_flag"`:
 - the column defaults to `false` on a new record (R1);
 - off: the launch URL comes back identical (`eql`) for a URL with a query, without one, and with a fragment (R5);
 - on: `chat=true` is appended after the existing query, `?chat=true` when there is no query or a bare trailing `?`, and before a fragment (`http://www.concord.org/?chat=true#3`), each asserted as the whole string; a parameter that only contains `chat` in its name (`xchat=1`) does not count as present;
-- on, with the URL already holding `chat`, `chat=false` and `chat=` in turn: returned identical, and `URI.decode_www_form(query).count { |k, _| k == "chat" }` is 1 (R6, R12);
+- on, with the URL already holding `chat`, `chat=false` and `chat=` in turn: returned identical, which also means one `chat` (R6, R12);
 - on, with an unparsable URL (`http://www.concord.org/?b=%ZZ`): returned identical;
 - on, with the factory's `lara_tool`: returned identical (R8).
 

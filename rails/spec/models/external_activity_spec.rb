@@ -153,12 +153,15 @@ describe ExternalActivity do
     end
   end
 
+  describe "#url with enable_chat on" do
+    it "returns the stored url without a learner" do
+      activity = ExternalActivity.create!(valid_attributes.merge(tool: FactoryBot.create(:ap_tool), enable_chat: true))
+      expect(activity.url).to eql(valid_attributes[:url])
+    end
+  end
+
   describe "#with_chat_flag" do
     let(:activity) { ExternalActivity.create!(valid_attributes.merge(tool: FactoryBot.create(:ap_tool))) }
-
-    def chat_params(url)
-      URI.decode_www_form(URI.parse(url).query).select { |k, _| k == "chat" }
-    end
 
     it "defaults enable_chat to false" do
       expect(ExternalActivity.new.enable_chat).to be(false)
@@ -195,17 +198,12 @@ describe ExternalActivity do
       it "keeps a chat parameter the url already has" do
         ["http://www.concord.org/?chat", "http://www.concord.org/?chat=false", "http://www.concord.org/?a=1&chat="].each do |url|
           expect(activity.with_chat_flag(url)).to eql(url)
-          expect(chat_params(activity.with_chat_flag(url)).length).to eq(1)
         end
       end
 
       it "returns an unparsable url unchanged" do
         url = "http://www.concord.org/?b=%ZZ"
         expect(activity.with_chat_flag(url)).to eql(url)
-      end
-
-      it "leaves #url without a learner as the stored url" do
-        expect(activity.url).to eql(valid_attributes[:url])
       end
 
       it "returns the url unchanged for a material run in LARA" do
