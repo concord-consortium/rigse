@@ -313,6 +313,20 @@ describe ExternalActivitiesController do
       expect(external_activity.projects).to eq([project1, project2])
       expect(response).to have_http_status(:redirect)
     end
+
+    it 'turns enable_chat on' do
+      put :update, params: { id: external_activity.id, external_activity: { enable_chat: "1" } }
+
+      expect(external_activity.reload.enable_chat).to be(true)
+    end
+
+    it 'turns enable_chat off' do
+      external_activity.update!(enable_chat: true)
+
+      put :update, params: { id: external_activity.id, external_activity: { enable_chat: "0" } }
+
+      expect(external_activity.reload.enable_chat).to be(false)
+    end
   end
 
   # TODO: auto-generated

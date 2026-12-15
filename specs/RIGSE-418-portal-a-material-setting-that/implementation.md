@@ -127,6 +127,7 @@ Specs (each "on" spec counts `chat` in `URI.decode_www_form(uri.query)` and expe
 **Files affected**:
 - `rails/app/views/external_activities/_form.html.haml`: the checkbox, after `append_auth_token`
 - `rails/app/controllers/external_activities_controller.rb`: `:enable_chat` in `external_activity_strong_params`
+- `rails/app/assets/stylesheets/web/app.scss`: a `.config label` rule
 - `rails/spec/controllers/external_activities_controller_spec.rb`: `#update` on and off
 - `rails/spec/controllers/api/v1/external_activities_controller_spec.rb`: `#update_by_url` keeps it
 - `rails/spec/views/external_activities/edit.html.haml_spec.rb`: the checkbox and its label render
@@ -143,12 +144,21 @@ In the form, after the `append_auth_token` block:
         = f.label :enable_chat, "Turn on the Activity Player's AI tutor chat (adds chat=true to its launch URLs)"
 ```
 
-`f.label` renders `<label for="external_activity_enable_chat">`, tying the text to the box (R2). `ExternalActivityPolicy#permitted_attributes` already includes every column, so the policy needs no change (R3).
+`f.label` renders `<label for="external_activity_enable_chat">`, tying the text to the box (R2). The global `label` rule in `app.scss` makes every label uppercase, bold and block; `.config` is used only by this form, so a `.config label` rule keeps the label in line with its neighbors' loose text:
+
+```scss
+.config label {
+  display: inline;
+  text-transform: none;
+  font-weight: normal; }
+```
+
+`ExternalActivityPolicy#permitted_attributes` already includes every column, so the policy needs no change (R3).
 
 Specs:
 - `#update` with `external_activity: { enable_chat: "1" }` turns it on; with `"0"` on a material that had it on turns it off.
 - `#update_by_url` as an admin on a material with `enable_chat: true`, posting `url`, `name` and `enable_chat: "false"`: `enable_chat` is still `true` after `reload` and `name` changed (R10). Without `enable_chat` in the request the spec would pass even if `update_by_url` permitted the attribute.
-- `spec/views/external_activities/edit.html.haml_spec.rb`, beside its `is_official` examples: `assert_select "input[type=checkbox][id=?]", "external_activity_enable_chat"` and `assert_select "label[for=?]", "external_activity_enable_chat"`, for the admin and for a project admin of the material (R3).
+- `spec/views/external_activities/edit.html.haml_spec.rb`, beside its `is_official` examples: `assert_select "input[type=checkbox][id=?]", "external_activity_enable_chat"` and `assert_select "label[for=?]", "external_activity_enable_chat"`, for the admin and for a project admin of the material, and no checkbox for an author without `edit_settings?` (R3).
 
 ---
 
