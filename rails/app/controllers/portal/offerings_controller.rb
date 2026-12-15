@@ -70,7 +70,7 @@ class Portal::OfferingsController < ApplicationController
           }.to_query
           redirect_to uri.to_s, allow_other_host: true
         else
-          redirect_url = @offering.runnable.url(learner, root_url)
+          redirect_url = @offering.runnable.with_chat_flag(@offering.runnable.url(learner, root_url))
           if params[:show_feedback].present?
             uri = URI.parse(redirect_url)
             query_params = URI.decode_www_form(uri.query || "")

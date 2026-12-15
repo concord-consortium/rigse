@@ -204,6 +204,10 @@ describe ExternalActivity do
         expect(activity.with_chat_flag(url)).to eql(url)
       end
 
+      it "leaves #url without a learner as the stored url" do
+        expect(activity.url).to eql(valid_attributes[:url])
+      end
+
       it "returns the url unchanged for a material run in LARA" do
         activity.tool = FactoryBot.create(:lara_tool)
         expect(activity.with_chat_flag("http://www.concord.org/?foo=bar")).to eql("http://www.concord.org/?foo=bar")

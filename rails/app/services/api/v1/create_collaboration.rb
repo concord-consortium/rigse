@@ -82,6 +82,8 @@ class API::V1::CreateCollaboration
         external_activity_url = add_param(external_activity_url, 'token', token)
       end
 
+      external_activity_url = @offering.runnable.with_chat_flag(external_activity_url)
+
       result[:external_activity_url] = external_activity_url
     end
     result

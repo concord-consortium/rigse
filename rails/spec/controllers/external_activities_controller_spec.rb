@@ -225,6 +225,45 @@ describe ExternalActivitiesController do
     end
   end
 
+  describe '#show as run_resource_html' do
+    let(:ap_url) { "http://ap.example.com/?sequence=1" }
+
+    def launch(activity)
+      get :show, params: { id: activity.to_param, format: 'run_resource_html' }
+      expect(response).to have_http_status(:redirect)
+      Rack::Utils.parse_query(URI.parse(response.location).query)
+    end
+
+    def chat_count
+      URI.decode_www_form(URI.parse(response.location).query).count { |k, _| k == "chat" }
+    end
+
+    [true, false].each do |signed_in|
+      context(signed_in ? "signed in" : "anonymous") do
+        before { logout_user unless signed_in }
+
+        it "adds chat=true once for an Activity Player material with enable_chat on" do
+          activity = FactoryBot.create(:external_activity, url: ap_url, tool: FactoryBot.create(:ap_tool), enable_chat: true)
+          query = launch(activity)
+          expect(query["chat"]).to eq("true")
+          expect(chat_count).to eq(1)
+          expect(query["sequence"]).to eq("1")
+          expect(query.key?("domain_uid")).to be(signed_in)
+        end
+
+        it "does not add chat for an Activity Player material with enable_chat off" do
+          activity = FactoryBot.create(:external_activity, url: ap_url, tool: FactoryBot.create(:ap_tool))
+          expect(launch(activity)).not_to have_key("chat")
+        end
+      end
+    end
+
+    it "does not add chat for a LARA material with enable_chat on" do
+      activity = FactoryBot.create(:external_activity, url: ap_url, enable_chat: true)
+      expect(launch(activity)).not_to have_key("chat")
+    end
+  end
+
   # TODO: auto-generated
   describe '#edit' do
     it 'GET edit' do
