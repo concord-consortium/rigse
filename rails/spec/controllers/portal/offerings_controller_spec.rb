@@ -112,6 +112,14 @@ describe Portal::OfferingsController do
         expect(chat_params).to eq([["chat", "true"]])
       end
 
+      it "adds chat=true once for a launch with no learner" do
+        @ap_runnable.update!(enable_chat: true)
+        allow(controller).to receive(:setup_portal_student).and_return(nil)
+        get :show, params: { :id => @ap_offering.id, :format => 'run_resource_html' }
+        expect(response).to redirect_to("http://example.com?chat=true")
+        expect(chat_params).to eq([["chat", "true"]])
+      end
+
       it "keeps showFeedback and chat=true together" do
         @ap_runnable.update!(enable_chat: true)
         get :show, params: { :id => @ap_offering.id, :format => 'run_resource_html', :show_feedback => "true" }

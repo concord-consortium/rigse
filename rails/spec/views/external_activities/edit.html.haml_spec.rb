@@ -25,6 +25,7 @@ describe "/external_activities/edit.html.haml" do
 
   it 'should have an enable_chat check box with a label' do
     render
+    assert_select "input[type=hidden][name=?][value=?]", 'external_activity[enable_chat]', '0'
     assert_select "input[type=checkbox][id=?]", 'external_activity_enable_chat'
     assert_select "label[for=?]", 'external_activity_enable_chat'
   end

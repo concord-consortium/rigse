@@ -81,11 +81,11 @@ describe API::V1::CreateCollaboration do
     context "when offering is an external activity" do
       context "without append_auth_token set" do
         before do
-          offering.runnable = FactoryBot.create(:external_activity)
+          offering.runnable = FactoryBot.create(:external_activity, tool: FactoryBot.create(:lara_tool), enable_chat: true)
           offering.save!
         end
 
-        it "should also generate external activity URL" do
+        it "should also generate external activity URL, without chat=true for a LARA material with enable_chat on" do
           create_collaboration = API::V1::CreateCollaboration.new(params)
           result = create_collaboration.call
           ea_url = result[:external_activity_url]
