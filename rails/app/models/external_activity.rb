@@ -164,6 +164,19 @@ class ExternalActivity < ApplicationRecord
     end
   end
 
+  # A launch URL for this material, with chat=true added when enable_chat is set, the material
+  # does not run in LARA's runtime, and the URL does not already name chat. The Activity Player
+  # shows its AI tutor chat only with that flag.
+  def with_chat_flag(launch_url)
+    return launch_url unless enable_chat && !lara_activity_or_sequence?
+    uri = URI.parse(launch_url)
+    return launch_url if Rack::Utils.parse_query(uri.query).key?("chat")
+    uri.query = [uri.query.presence, "chat=true"].compact.join("&")
+    uri.to_s
+  rescue URI::InvalidURIError
+    launch_url
+  end
+
   def display_name
     return template.display_name if template
     return ExternalActivity.display_name

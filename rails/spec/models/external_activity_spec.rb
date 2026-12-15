@@ -153,6 +153,64 @@ describe ExternalActivity do
     end
   end
 
+  describe "#with_chat_flag" do
+    let(:activity) { ExternalActivity.create!(valid_attributes.merge(tool: FactoryBot.create(:ap_tool))) }
+
+    def chat_params(url)
+      URI.decode_www_form(URI.parse(url).query).select { |k, _| k == "chat" }
+    end
+
+    it "defaults enable_chat to false" do
+      expect(ExternalActivity.new.enable_chat).to be(false)
+    end
+
+    describe "with enable_chat off" do
+      it "returns the launch url unchanged" do
+        ["http://www.concord.org/?foo=bar", "http://www.concord.org/", "http://www.concord.org/#3"].each do |url|
+          expect(activity.with_chat_flag(url)).to eql(url)
+        end
+      end
+    end
+
+    describe "with enable_chat on" do
+      before { activity.enable_chat = true }
+
+      it "appends chat=true after the existing query" do
+        expect(activity.with_chat_flag("http://www.concord.org/?foo=bar&token=a.b.c")).to eql("http://www.concord.org/?foo=bar&token=a.b.c&chat=true")
+      end
+
+      it "starts the query when there is none" do
+        expect(activity.with_chat_flag("http://www.concord.org/")).to eql("http://www.concord.org/?chat=true")
+        expect(activity.with_chat_flag("http://www.concord.org/?")).to eql("http://www.concord.org/?chat=true")
+      end
+
+      it "puts chat=true before a fragment" do
+        expect(activity.with_chat_flag("http://www.concord.org/#3")).to eql("http://www.concord.org/?chat=true#3")
+      end
+
+      it "does not count a parameter that only contains chat in its name" do
+        expect(activity.with_chat_flag("http://www.concord.org/?xchat=1")).to eql("http://www.concord.org/?xchat=1&chat=true")
+      end
+
+      it "keeps a chat parameter the url already has" do
+        ["http://www.concord.org/?chat", "http://www.concord.org/?chat=false", "http://www.concord.org/?a=1&chat="].each do |url|
+          expect(activity.with_chat_flag(url)).to eql(url)
+          expect(chat_params(activity.with_chat_flag(url)).length).to eq(1)
+        end
+      end
+
+      it "returns an unparsable url unchanged" do
+        url = "http://www.concord.org/?b=%ZZ"
+        expect(activity.with_chat_flag(url)).to eql(url)
+      end
+
+      it "returns the url unchanged for a material run in LARA" do
+        activity.tool = FactoryBot.create(:lara_tool)
+        expect(activity.with_chat_flag("http://www.concord.org/?foo=bar")).to eql("http://www.concord.org/?foo=bar")
+      end
+    end
+  end
+
   describe '#full_title' do
     let (:activity) { ExternalActivity.create!(valid_attributes) }
     it 'should return external activity name (compatibility with regular activities and sequences)' do
