@@ -174,7 +174,7 @@ class ExternalActivity < ApplicationRecord
     return launch_url if Rack::Utils.parse_query(uri.query).key?("chat")
     uri.query = [uri.query.presence, "chat=true"].compact.join("&")
     uri.to_s
-  rescue URI::InvalidURIError
+  rescue URI::InvalidURIError, ArgumentError
     launch_url
   end
 

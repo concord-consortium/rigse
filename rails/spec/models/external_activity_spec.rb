@@ -206,6 +206,11 @@ describe ExternalActivity do
         expect(activity.with_chat_flag(url)).to eql(url)
       end
 
+      it "returns a url whose query cannot be decoded unchanged" do
+        url = "http://www.concord.org/?x=%"
+        expect(activity.with_chat_flag(url)).to eql(url)
+      end
+
       it "returns the url unchanged for a material run in LARA" do
         activity.tool = FactoryBot.create(:lara_tool)
         expect(activity.with_chat_flag("http://www.concord.org/?foo=bar")).to eql("http://www.concord.org/?foo=bar")
