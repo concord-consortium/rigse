@@ -38,14 +38,14 @@ class ExternalActivitiesController < ApplicationController
       format.run_resource_html {
         # ensure that a logged in user is the same user on LARA
         if !current_visitor.anonymous?
-           uri = URI.parse(@external_activity.url)
+           uri = URI.parse(@external_activity.launch_url)
            query = Rack::Utils.parse_query(uri.query)
            query["domain"] = root_url
            query["domain_uid"] = current_visitor.id
            uri.query = Rack::Utils.build_query(query)
-           redirect_to @external_activity.with_chat_flag(uri.to_s), allow_other_host: true
+           redirect_to uri.to_s, allow_other_host: true
         else
-          redirect_to @external_activity.with_chat_flag(@external_activity.url), allow_other_host: true
+          redirect_to @external_activity.launch_url, allow_other_host: true
         end
       }
       format.xml  { render xml: @external_activity }

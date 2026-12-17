@@ -160,60 +160,70 @@ describe ExternalActivity do
     end
   end
 
-  describe "#with_chat_flag" do
+  describe "#launch_url" do
     let(:activity) { ExternalActivity.create!(valid_attributes.merge(tool: FactoryBot.create(:ap_tool))) }
+    let(:learner) { mock_model(Portal::Learner, :id => 34) }
+
+    def launch_url_for(stored_url)
+      activity.url = stored_url
+      activity.launch_url
+    end
 
     it "defaults enable_chat to false" do
       expect(ExternalActivity.new.enable_chat).to be(false)
     end
 
     describe "with enable_chat off" do
-      it "returns the launch url unchanged" do
+      it "returns #url unchanged" do
         ["http://www.concord.org/?foo=bar", "http://www.concord.org/", "http://www.concord.org/#3"].each do |url|
-          expect(activity.with_chat_flag(url)).to eql(url)
+          expect(launch_url_for(url)).to eql(url)
         end
+        activity.append_learner_id_to_url = true
+        expect(activity.launch_url(learner)).to eql("http://www.concord.org/?learner=34#3")
       end
     end
 
     describe "with enable_chat on" do
       before { activity.enable_chat = true }
 
-      it "appends chat=true after the existing query" do
-        expect(activity.with_chat_flag("http://www.concord.org/?foo=bar&token=a.b.c")).to eql("http://www.concord.org/?foo=bar&token=a.b.c&chat=true")
+      it "appends chat=true after the query #url builds for a learner" do
+        activity.url = "http://www.concord.org/?foo=bar"
+        activity.append_learner_id_to_url = true
+        expect(activity.launch_url(learner)).to eql("http://www.concord.org/?foo=bar&learner=34&chat=true")
       end
 
       it "starts the query when there is none" do
-        expect(activity.with_chat_flag("http://www.concord.org/")).to eql("http://www.concord.org/?chat=true")
-        expect(activity.with_chat_flag("http://www.concord.org/?")).to eql("http://www.concord.org/?chat=true")
+        expect(launch_url_for("http://www.concord.org/")).to eql("http://www.concord.org/?chat=true")
+        expect(launch_url_for("http://www.concord.org/?")).to eql("http://www.concord.org/?chat=true")
       end
 
       it "puts chat=true before a fragment" do
-        expect(activity.with_chat_flag("http://www.concord.org/#3")).to eql("http://www.concord.org/?chat=true#3")
+        expect(launch_url_for("http://www.concord.org/#3")).to eql("http://www.concord.org/?chat=true#3")
       end
 
       it "does not count a parameter that only contains chat in its name" do
-        expect(activity.with_chat_flag("http://www.concord.org/?xchat=1")).to eql("http://www.concord.org/?xchat=1&chat=true")
+        expect(launch_url_for("http://www.concord.org/?xchat=1")).to eql("http://www.concord.org/?xchat=1&chat=true")
       end
 
       it "keeps a chat parameter the url already has" do
         ["http://www.concord.org/?chat", "http://www.concord.org/?chat=false", "http://www.concord.org/?a=1&chat="].each do |url|
-          expect(activity.with_chat_flag(url)).to eql(url)
+          expect(launch_url_for(url)).to eql(url)
         end
       end
 
       it "returns an unparsable url unchanged" do
         url = "http://www.concord.org/?b=%ZZ"
-        expect(activity.with_chat_flag(url)).to eql(url)
+        expect(launch_url_for(url)).to eql(url)
       end
 
       it "returns a url whose query cannot be decoded unchanged" do
         url = "http://www.concord.org/?x=%"
-        expect(activity.with_chat_flag(url)).to eql(url)
+        expect(launch_url_for(url)).to eql(url)
       end
 
-      it "returns the url unchanged for a material run in LARA" do
+      it "returns #url unchanged for a material run in LARA" do
         activity.tool = FactoryBot.create(:lara_tool)
-        expect(activity.with_chat_flag("http://www.concord.org/?foo=bar")).to eql("http://www.concord.org/?foo=bar")
+        expect(launch_url_for("http://www.concord.org/?foo=bar")).to eql("http://www.concord.org/?foo=bar")
       end
     end
   end

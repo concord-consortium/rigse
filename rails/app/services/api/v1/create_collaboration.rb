@@ -65,7 +65,7 @@ class API::V1::CreateCollaboration
     }
     if @offering.external_activity?
       # Prepare ready URL for client so it can simply redirect without constructing the final URL itself.
-      external_activity_url = @offering.runnable.url
+      external_activity_url = @offering.runnable.launch_url
       # Domain is needed by LARA to authenticate correctly.
       external_activity_url = add_param(external_activity_url, 'domain', root_url(protocol: self.protocol,
                                                                                   host:     self.host_with_port))
@@ -81,8 +81,6 @@ class API::V1::CreateCollaboration
         token = SignedJwt::create_portal_token(@owner_learner.user, {learner_id: @owner_learner.id, user_type: "learner"}, 180)
         external_activity_url = add_param(external_activity_url, 'token', token)
       end
-
-      external_activity_url = @offering.runnable.with_chat_flag(external_activity_url)
 
       result[:external_activity_url] = external_activity_url
     end
