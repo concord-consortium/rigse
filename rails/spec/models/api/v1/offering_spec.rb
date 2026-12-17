@@ -13,6 +13,12 @@ RSpec.describe API::V1::Offering, type: :model do
     described_class.new(offering, 'http://', 'test.host', user, nil)
   end
 
+  it 'reports the stored url as activity_url when enable_chat is on' do
+    offering.runnable.update!(tool: FactoryBot.create(:ap_tool), enable_chat: true)
+
+    expect(serialize_for(teacher.user).activity_url).to eq(offering.runnable.read_attribute(:url))
+  end
+
   it 'exposes the class_word to a teacher of the class' do
     api = serialize_for(teacher.user)
 

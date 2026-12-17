@@ -38,14 +38,14 @@ class ExternalActivitiesController < ApplicationController
       format.run_resource_html {
         # ensure that a logged in user is the same user on LARA
         if !current_visitor.anonymous?
-           uri = URI.parse(@external_activity.url)
+           uri = URI.parse(@external_activity.launch_url)
            query = Rack::Utils.parse_query(uri.query)
            query["domain"] = root_url
            query["domain_uid"] = current_visitor.id
            uri.query = Rack::Utils.build_query(query)
            redirect_to uri.to_s, allow_other_host: true
         else
-          redirect_to @external_activity.url, allow_other_host: true
+          redirect_to @external_activity.launch_url, allow_other_host: true
         end
       }
       format.xml  { render xml: @external_activity }
@@ -325,6 +325,6 @@ class ExternalActivitiesController < ApplicationController
                             :material_type, :name, :offerings_count, :popup, :print_url, :publication_status, :rubric_url,
                             :save_path, :saves_student_data, :short_description, :student_report_enabled, :teacher_copyable,
                             :teacher_guide_url, :teacher_resources_url, :template_id, :template_type, :thumbnail_url, :tool_id,
-                            :url, :user_id, :rubric_doc_url)
+                            :url, :user_id, :rubric_doc_url, :enable_chat)
   end
 end

@@ -876,6 +876,11 @@ label {
   text-transform: uppercase;
   font-weight: bold; }
 
+.config label {
+  display: inline;
+  text-transform: none;
+  font-weight: inherit; }
+
 select, textarea, label, button {
   display: block; }
 

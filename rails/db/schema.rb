@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_17_120000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_14_163700) do
   create_table "access_grants", id: :integer, charset: "utf8", force: :cascade do |t|
     t.string "code"
     t.string "access_token"
@@ -340,6 +340,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_17_120000) do
     t.boolean "teacher_copyable"
     t.text "legacy_lara_url"
     t.string "rubric_doc_url"
+    t.boolean "enable_chat", default: false, null: false
     t.index ["is_featured", "publication_status"], name: "featured_public"
     t.index ["publication_status"], name: "pub_status"
     t.index ["save_path"], name: "index_external_activities_on_save_path"

@@ -111,6 +111,9 @@
         .config
           = f.check_box :append_auth_token
           Append a short-lived authentication token
+      .config
+        = f.check_box :enable_chat
+        = f.label :enable_chat, "Turn on the Activity Player's AI tutor chat (adds chat=true to its launch URLs)"
       - if policy(@external_activity).permitted_attributes.include? :is_official
         .config
           = f.check_box :is_official

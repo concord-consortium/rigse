@@ -164,6 +164,13 @@ class ExternalActivity < ApplicationRecord
     end
   end
 
+  # The URL that launches this material: #url plus the flags its runtime needs. Only launch URLs
+  # get them: #url with no learner stays the stored URL, because the APIs report it as the
+  # material's URL and match offerings on it.
+  def launch_url(learner = nil, domain = nil)
+    with_chat_flag(url(learner, domain))
+  end
+
   def display_name
     return template.display_name if template
     return ExternalActivity.display_name
@@ -250,6 +257,18 @@ class ExternalActivity < ApplicationRecord
   end
 
   private
+
+  # Adds chat=true, which the Activity Player needs to show its AI tutor chat, when enable_chat is
+  # set, the material does not run in LARA's runtime, and the URL does not already name chat.
+  def with_chat_flag(link)
+    return link unless enable_chat && !lara_activity_or_sequence?
+    uri = URI.parse(link)
+    return link if Rack::Utils.parse_query(uri.query).key?("chat")
+    uri.query = [uri.query.presence, "chat=true"].compact.join("&")
+    uri.to_s
+  rescue URI::InvalidURIError, ArgumentError
+    link
+  end
 
   def append_query(uri, query_str)
     queries = [uri.query, query_str]

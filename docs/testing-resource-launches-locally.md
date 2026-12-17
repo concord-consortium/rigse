@@ -167,6 +167,8 @@ Fill in the form:
 | Append auth token | **checked** |
 | Publication status | published |
 
+To test the AI tutor chat, also check **Turn on the Activity Player's AI tutor chat**, which adds `chat=true` to the launch URLs. Do not put `chat=true` in the URL field instead: authoring republishes a material by matching its exact URL.
+
 #### Finding an activity URL
 
 The `URL` field needs to point to the Activity Player with an `activity` (or `sequence`) parameter referencing a publicly accessible activity JSON. You can use a production activity from the Concord authoring system. The format is:

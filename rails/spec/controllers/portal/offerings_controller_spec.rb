@@ -83,6 +83,51 @@ describe Portal::OfferingsController do
       get :show, params: { :id => @ap_offering.id, :format => 'run_resource_html' }
       expect(response).to redirect_to(@ap_runnable_opts[:url])
     end
+
+    it "does not add chat=true for a LARA material with enable_chat on" do
+      @runnable.enable_chat = true
+      get :show, params: { :id => @offering.id, :format => 'run_resource_html' }
+      expect(URI.parse(response.location).query).to include("externalId=#{@learner.id}")
+      expect(Rack::Utils.parse_query(URI.parse(response.location).query)).not_to have_key("chat")
+    end
+
+    describe "for an Activity Player material" do
+      before(:each) do
+        @ap_runnable = FactoryBot.create(:external_activity, :url => "http://example.com", :tool => FactoryBot.create(:ap_tool))
+        @ap_offering = mock_model(Portal::Offering, :runnable => @ap_runnable, :clazz => @clazz)
+        @ap_learner = mock_model(Portal::Learner, :id => 35, :offering => @ap_offering, :student => @portal_student)
+        allow(@ap_learner).to receive(:update_last_run)
+        allow(controller).to receive(:setup_portal_student).and_return(@ap_learner)
+        allow(Portal::Offering).to receive(:find).and_return(@ap_offering)
+      end
+
+      def chat_params
+        URI.decode_www_form(URI.parse(response.location).query || "").select { |k, _| k == "chat" }
+      end
+
+      it "adds chat=true once with enable_chat on" do
+        @ap_runnable.update!(enable_chat: true)
+        get :show, params: { :id => @ap_offering.id, :format => 'run_resource_html' }
+        expect(response).to redirect_to("http://example.com?chat=true")
+        expect(chat_params).to eq([["chat", "true"]])
+      end
+
+      it "adds chat=true once for a launch with no learner" do
+        @ap_runnable.update!(enable_chat: true)
+        allow(controller).to receive(:setup_portal_student).and_return(nil)
+        get :show, params: { :id => @ap_offering.id, :format => 'run_resource_html' }
+        expect(response).to redirect_to("http://example.com?chat=true")
+        expect(chat_params).to eq([["chat", "true"]])
+      end
+
+      it "keeps showFeedback and chat=true together" do
+        @ap_runnable.update!(enable_chat: true)
+        get :show, params: { :id => @ap_offering.id, :format => 'run_resource_html', :show_feedback => "true" }
+        query = URI.decode_www_form(URI.parse(response.location).query)
+        expect(query).to include(["showFeedback", "true"])
+        expect(chat_params).to eq([["chat", "true"]])
+      end
+    end
   end
 
   describe "POST offering_collapsed_status" do

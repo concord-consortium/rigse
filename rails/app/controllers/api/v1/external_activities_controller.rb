@@ -75,6 +75,7 @@ class API::V1::ExternalActivitiesController < API::APIController
     external_activity = ExternalActivity.where(url: params[:url]).first
     authorize external_activity
 
+    # enable_chat is set only in the portal, so a republish keeps it.
     permitted_params = params.permit(:name, :student_report_enabled, :thumbnail_url, :is_locked, :append_auth_token, :save_path, :publication_status, :rubric_url, :rubric_doc_url)
 
     if external_activity.update(permitted_params)

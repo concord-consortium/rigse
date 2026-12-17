@@ -246,6 +246,15 @@ describe API::V1::ExternalActivitiesController do
         post :update_by_url, params: valid_parameters
         expect(response.body).to eql('{"success":true}')
       end
+
+      it "keeps enable_chat when republishing" do
+        activity.update!(enable_chat: true)
+        post :update_by_url, params: { url: activity.url, name: "Renamed Activity", enable_chat: "false" }
+        expect(response.body).to eql('{"success":true}')
+        activity.reload
+        expect(activity.name).to eql("Renamed Activity")
+        expect(activity.enable_chat).to be(true)
+      end
     end
   end
 end

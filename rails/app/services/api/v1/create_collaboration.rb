@@ -65,7 +65,7 @@ class API::V1::CreateCollaboration
     }
     if @offering.external_activity?
       # Prepare ready URL for client so it can simply redirect without constructing the final URL itself.
-      external_activity_url = @offering.runnable.url
+      external_activity_url = @offering.runnable.launch_url
       # Domain is needed by LARA to authenticate correctly.
       external_activity_url = add_param(external_activity_url, 'domain', root_url(protocol: self.protocol,
                                                                                   host:     self.host_with_port))

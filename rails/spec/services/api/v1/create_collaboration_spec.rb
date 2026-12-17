@@ -81,11 +81,11 @@ describe API::V1::CreateCollaboration do
     context "when offering is an external activity" do
       context "without append_auth_token set" do
         before do
-          offering.runnable = FactoryBot.create(:external_activity)
+          offering.runnable = FactoryBot.create(:external_activity, tool: FactoryBot.create(:lara_tool), enable_chat: true)
           offering.save!
         end
 
-        it "should also generate external activity URL" do
+        it "should also generate external activity URL, without chat=true for a LARA material with enable_chat on" do
           create_collaboration = API::V1::CreateCollaboration.new(params)
           result = create_collaboration.call
           ea_url = result[:external_activity_url]
@@ -129,6 +129,28 @@ describe API::V1::CreateCollaboration do
           domain_uid_param = ["domain_uid", "#{student1.user.id}"]
           logging_param = ["logging", "false"]
           expect(query).to match_array([data_url_param, domain_param, domain_uid_param, logging_param])
+        end
+      end
+
+      [true, false].each do |enable_chat|
+        context "for an Activity Player material with enable_chat #{enable_chat}" do
+          before do
+            offering.runnable = FactoryBot.create(:external_activity, tool: FactoryBot.create(:ap_tool), enable_chat: enable_chat)
+            offering.save!
+          end
+
+          it "#{enable_chat ? 'adds' : 'does not add'} chat=true to the external activity URL" do
+            result = API::V1::CreateCollaboration.new(params).call
+            query = URI.decode_www_form(URI.parse(result[:external_activity_url]).query)
+            expected = [
+              ['collaborators_data_url', result[:collaborators_data_url]],
+              ['domain', domain],
+              ["domain_uid", "#{student1.user.id}"],
+              ["logging", "false"]
+            ]
+            expected << ["chat", "true"] if enable_chat
+            expect(query).to match_array(expected)
+          end
         end
       end
     end
